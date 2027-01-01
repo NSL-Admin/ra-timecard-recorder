@@ -1,10 +1,11 @@
 import argparse
 import logging
+import os
 
+import sentry_sdk
+from sentry_sdk.integrations.logging import LoggingIntegration
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
-import sentry_sdk
-import os
 
 from app.config import BotConfig, DBConfig, SlackConfig
 from app.context import BotContext
@@ -41,7 +42,9 @@ parser.add_argument(
     "--db_verbose", help="Enable verbose logging from SQLAlchemy", action="store_true"
 )
 parser.add_argument(
-    "--use-sentry", help="Send errors and metrics to Sentry. DSN should be set in environmental variable SENTRY_DSN", action="store_true"
+    "--use-sentry",
+    help="Send errors and metrics to Sentry. DSN should be set in environmental variable SENTRY_DSN",
+    action="store_true",
 )
 
 if __name__ == "__main__":
@@ -62,9 +65,17 @@ if __name__ == "__main__":
         if sentry_dsn := os.getenv("SENTRY_DSN"):
             sentry_sdk.init(
                 dsn=sentry_dsn,
-                send_default_pii=True,
-                traces_sample_rate=1.0,
-                profiles_sample_rate=1.0,
+                integrations=[
+                    LoggingIntegration(
+                        level=None,
+                        breadcrumb_level=logging.WARNING,
+                        event_level=logging.ERROR,
+                    )
+                ],
+                data_collection={
+                    "stack_frame_variables": True,
+                    "database_query_data": False,
+                },
             )
             logger.info("monitoring with Sentry has been started")
         else:
