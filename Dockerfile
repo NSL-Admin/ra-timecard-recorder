@@ -11,7 +11,7 @@ WORKDIR /usr/src/app
 
 COPY . .
 # install dependencies
-RUN uv sync
+RUN uv sync --locked
 
 # command for production
 CMD [ "uv", "run", "run.py", "--botconfig", "./config/bot_config.json", "--bot_verbose", "--use-sentry"]
