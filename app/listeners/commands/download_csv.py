@@ -59,7 +59,7 @@ def download_csv_wrapper(bot_context: BotContext):
                 client.chat_postEphemeral(
                     channel=context.channel_id,
                     user=context.actor_user_id,
-                    text=f':beach_with_umbrella: No work records found in {year_month if year_month else "this month"}',
+                    text=f":beach_with_umbrella: No work records found in {year_month if year_month else 'this month'}",
                 )
                 botctx.logger.info(
                     f"found no work record in {date.year}/{date.month} for slack user {context.actor_user_id}"
